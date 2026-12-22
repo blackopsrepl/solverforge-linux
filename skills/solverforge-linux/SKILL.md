@@ -259,6 +259,12 @@ Static files in `default/theme/overrides/` take precedence over templates. Curre
   10. solverforge-keybindings.zsh # Ctrl+T/S/F bindings
 ```
 
+### Editor env vars (EDITOR / VISUAL)
+
+- Keep BOTH `EDITOR` and `VISUAL` in `solverforge-envs.zsh` set to `emacsclient --tty`. `VISUAL` is checked FIRST by crontab and most editor-spawning programs, so a `--create-frame` (or any non-tty) VISUAL makes every CLI edit (`crontab -e`, `git commit`, fzf widgets) pop a GUI Emacs frame instead of editing in the current terminal. GUI frames are for explicit entry points only: the `$mod+Shift+m` binding and `emacs.desktop` (`emacsclient -c`).
+- Edits to the zsh files reach only new shells; a running shell picks them up with `source ~/.zsh/rc`.
+- openSUSE resolves `vi`/`vim` through libalternatives (`alts`), not real files or symlinks — `alts -t <name>` prints the executed target. Don't assume `/usr/bin/vi` is a binary or infer a tool's fallback editor from it without checking.
+
 ### Prompt Details (CRITICAL — was broken and restored, do not change)
 
 - Agnoster theme with powerline arrows (U+E0B0)
@@ -453,6 +459,15 @@ QT_QPA_PLATFORMTHEME=kde
 - Snapshot live SQLite databases with sqlite3.Connection.backup before scanning; validate integrity_check, atomically replace a mode-600 copy under ~/.config/solverforge/backup-state/<absolute-source-path>. Exclude original DB/WAL/SHM only when the consistent copy is included and verified in the resulting snapshot. SQLITE_BACKUP_PATHS in backup.conf configures these sources.
 - Keep the restic password file at mode 600 — it holds the repo key and must never be world-readable.
 - Before `restic unlock`, prove the lock is stale (`pgrep -f restic`, `ps -p <pid>`, `restic cat lock <id>`) — unlocking while a backup runs corrupts the prune.
+
+### Retiring a backup system (coverage-first)
+
+1. Diff the retiring system's job list against the surviving system's LIVE config (`~/.config/solverforge/backup.conf` `BACKUP_PATHS`), expanding directory prefixes — a job on `/home` is NOT covered by `$HOME` when other users exist under `/home`, and `/srv/lab/*` jobs are only covered because `/srv/lab` itself is a path. On any uncovered path, report the gap and hold the disable; never disable a backup silently over a coverage gap.
+2. State coverage scope honestly when proposing a replacement: snapper (root config) snapshots `/etc` only at zypper transactions under number-cleanup retention — adequate for package-driven config changes, not ad-hoc edits. Say which of the two a path actually has.
+3. Disable with `systemctl disable --now <name>.timer <name>.service`, then confirm nothing else triggers the service (grep `/etc/cron*`, `systemctl list-timers`). `systemctl mask` fails while the unit is a real file in `/etc/systemd/system` — disabled-and-untriggered is the end state; leave the unit files, config, and repo data in place unless deletion was asked.
+4. Deleting a user with the retirement: check `ps -u <user>` for running processes first, then `sudo userdel -r <user>` (removes home and mail spool).
+5. Removing a retired backup's drive from fixed mounts: delete its fstab line via a filtered rewrite that asserts exactly one line matched (never sed), run `sudo findmnt --verify`, `sudo systemctl daemon-reload` (systemd still uses the old fstab until reloaded), check `lsof +f -- <mount>` for open files, then `sudo umount` and confirm `findmnt` is gone.
+6. A drive unmounted this way can STILL hold the block device busy: rootless podman `aardvark-dns` (running since before the unmount) keeps a LOCKED stale mount in its mount namespace — `umount2` fails EINVAL even with `MNT_DETACH`, from inside the namespace too. Do NOT kill it (breaks DNS for running rootless containers); cycle the USB device instead (`echo <port> | sudo tee /sys/bus/usb/drivers/usb/unbind`, then `bind`, port found via `readlink -f /sys/block/sdX/device`). The disk reappears as a NEW sdX letter and wipefs then works; the dead mount in aardvark's namespace is harmless until that process restarts.
 
 ## Maintained Tool Suite Script (`solverforge-craft-update`)
 
