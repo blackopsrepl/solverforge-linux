@@ -1,5 +1,5 @@
 #!/bin/bash
-set -euo pipefail
+set -uo pipefail
 
 # SolverForge — VIGILANCE backup prune script
 # Sources shared configuration from SolverForge backup.conf
@@ -15,12 +15,14 @@ source "$SOLVERFORGE_PATH/default/bash/backup.conf"
 LOG_TAG="restic-prune"
 LOCK_FILE="${SOLVERFORGE_BACKUP_LOCK:-/run/solverforge-backup/lock}"
 
+mkdir -p "$(dirname "$LOCK_FILE")"
 exec 9>"$LOCK_FILE"
 flock 9
 
 logger -t $LOG_TAG "Pruning all backups..."
-if restic -q -r "$RESTIC_REPO" --password-file "$RESTIC_PASSWORD_FILE" forget --keep-within 7d --prune; then
+if restic -q -r "$RESTIC_REPO" --password-file "$RESTIC_PASSWORD_FILE" --retry-lock 5m forget --keep-within 7d --prune; then
     logger -t $LOG_TAG "All backups pruned"
 else
     logger -t $LOG_TAG "Pruning of backups failed!"
+    exit 1
 fi
