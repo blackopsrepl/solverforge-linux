@@ -3,7 +3,7 @@ name: solverforge-linux
 description: >
   REQUIRED for ANY changes to the SolverForge Linux desktop, theme, shell, or system config.
   Use when editing ~/.config/sway/, ~/.config/waybar/, ~/.config/wofi/,
-  ~/.config/kitty/, ~/.config/yazi/, ~/.config/mc/, ~/.config/btop/,
+  ~/.config/kitty/, ~/.config/mc/, ~/.config/btop/,
   ~/.config/gtk-3.0/, ~/.config/gtk-4.0/, ~/.config/qt5ct/, ~/.config/qt6ct/,
   ~/.config/environment.d/, ~/.config/swaync/, or anything under
   ~/.local/share/solverforge/. Triggers: Sway, window rules, keybindings,
@@ -66,7 +66,7 @@ This skill describes SolverForge Linux `1.5.0`. Re-derive specifics from the fra
 | **Kitty** | Terminal | `~/.config/kitty/kitty.conf` |
 | **SwayNC** | Notifications | `~/.config/swaync/` |
 | **Swaylock** | Lock screen | via `$SWAYLOCK_CONFIG` env var |
-| **Yazi** | File manager (TUI) | `~/.config/yazi/` |
+| **Thunar** | File manager (GUI, via Super+Shift+F) | per-app SolverForge-Files GTK overlay |
 | **Midnight Commander** | Dual-pane file manager | `~/.config/mc/`, `~/.local/share/mc/skins/` |
 | **Doom Emacs** | Editor (default) | `~/.config/doom/` |
 
@@ -195,7 +195,6 @@ Symlinks from `~/.config/` → `generated/`:
 | `kdedefaults-kdeglobals` | `~/.config/kdedefaults/kdeglobals` | symlink (overrides openSUSE LnF) |
 | `btop.theme` | `~/.config/btop/themes/hackerman.theme` | symlink |
 | `lazygit.yml` | `~/.config/lazygit/config.yml` | symlink |
-| `yazi-theme.toml` | `~/.config/yazi/theme.toml` | symlink |
 | `mc-hackerman.ini` | `~/.local/share/mc/skins/hackerman.ini` | symlink |
 | `delta.gitconfig` | included by `~/.gitconfig` | via `[include]` directive |
 | `fzf.env` | sourced by `solverforge-env.zsh` | via `source` |
@@ -234,7 +233,7 @@ This is the canonical pattern — follow it exactly:
 ### Template Variable Reference
 
 For a color like `accent = "#82FB9C"`:
-- `{{ accent }}` → `#82FB9C` (for CSS, kitty, yazi, lazygit, mc — apps that want `#hex`)
+- `{{ accent }}` → `#82FB9C` (for CSS, kitty, lazygit, mc — apps that want `#hex`)
 - `{{ accent_strip }}` → `82FB9C` (for Qt5ct `#ffRRGGBB` format)
 - `{{ accent_rgb }}` → `130,251,156` (for KDE kdeglobals `R,G,B` format)
 
@@ -278,8 +277,8 @@ Static files in `default/theme/overrides/` take precedence over templates. Curre
 |-----|--------|
 | Ctrl+T | Run `trex` |
 | Ctrl+S | Run `fzf` (fuzzy file search) |
-| Ctrl+F | Run `yazi` (file manager) |
 | Ctrl+Alt+F | Run `mc` (Midnight Commander) |
+| Ctrl+E | Run `franking` (mail) |
 
 ## Menu System
 
