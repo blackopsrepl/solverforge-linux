@@ -5,8 +5,13 @@
 set -g allow-passthrough on
 
 # Enable true color support
-set -g default-terminal "tmux-256color"
+# - overrides: tmux itself talks truecolor to kitty (outer TERM=xterm-kitty)
+# - default-terminal: panes report tmux-direct so apps emit 24-bit color,
+#   which tmux forwards to kitty. tmux-256color has no RGB caps and forces
+#   apps to quantize to the 256-color palette.
+set -g default-terminal "tmux-direct"
 set -ag terminal-overrides ",xterm-256color:RGB"
+set -ag terminal-overrides ",xterm-kitty:RGB"
 
 # Hackerman theme colors
 # Status bar
@@ -33,6 +38,7 @@ set -g clock-mode-colour "{{ accent }}"
 set -g mode-style "bg={{ selection_background }},fg={{ selection_foreground }}"
 
 # Status bar configuration
+set -g status-position top
 set -g status-left "#[bg={{ accent }},fg={{ background }}] #S #[bg={{ background }},fg={{ accent }}]"
 set -g status-right "#[fg={{ accent }}]#[bg={{ accent }},fg={{ background }}] %H:%M "
 set -g status-left-length 50
